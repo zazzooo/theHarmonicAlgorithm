@@ -74,6 +74,9 @@ strudelCon voicing p =
 
 putStrLn "mio.ghci caricato: acc, mag/mnr/sett/..., mia, intervalli, strudel, strudelCon flow|grid|lite"
 
+
+-- La mia armonia a 4 note:  Imaj7 – vi7 – IVmaj7 – V7
+mia4 = prog [acc 0 mag7, acc 9 mnr7, acc 5 mag7, acc 7 sett]
 base16 = fuse [mia4, mia4, mia4, mia4]
 
 
