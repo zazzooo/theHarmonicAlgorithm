@@ -1,0 +1,61 @@
+-- File personale. Si carica dentro il REPL con:   :script personal/mio.ghci
+
+import Harmonic.Lib
+import qualified Harmonic.Rules.Types.ProgressionContext as PC
+import qualified Harmonic.Rules.Types.Progression as Prog
+import qualified Harmonic.Rules.Types.Harmony as H
+import qualified Harmonic.Rules.Types.Pitch as P
+import Data.Foldable (toList)
+import Data.List (intercalate)
+
+-- ── Scrivere un accordo per intervalli ───────────────────────────────────────
+-- acc fondamentale intervalli     (fondamentale: 0=Do 1=Do# 2=Re ... 7=Sol 9=La 11=Si)
+-- Il primo numero prodotto è sempre la fondamentale, come vuole `prog`.
+acc r is = map (\i -> (r + i) `mod` 12) is
+
+-- Tipi di accordo (intervalli in semitoni dalla fondamentale)
+mag  = [0,4,7]        -- maggiore
+mnr  = [0,3,7]        -- minore
+dim  = [0,3,6]        -- diminuito
+aum  = [0,4,8]        -- aumentato
+sett = [0,4,7,10]     -- settima di dominante
+mag7 = [0,4,7,11]     -- settima maggiore
+mnr7 = [0,3,7,10]     -- minore settima
+semi = [0,3,6,10]     -- semidiminuito
+
+-- La mia armonia:  I – vi – IV – V7  in Do
+mia = prog [acc 0 mag, acc 9 mnr, acc 5 mag, acc 7 sett]
+
+-- ── Leggere una progressione per intervalli ──────────────────────────────────
+-- accordi p  →  [(fondamentale, intervalli)], una coppia per battuta
+:{
+accordi :: PC.ProgressionContext -> [(Int, [Int])]
+accordi p =
+  [ ( P.unPitchClass (P.pitchClass (H.stateCadenceRoot cs))
+    , map P.unPitchClass (H.cadenceIntervals (H.stateCadence cs)) )
+  | cs <- toList (Prog.unProgression (PC.triadLayer p)) ]
+:}
+
+-- intervalli p  →  stampa una battuta per riga, più una riga da ricopiare in `prog`
+:{
+intervalli :: PC.ProgressionContext -> IO ()
+intervalli p = do
+  mapM_ riga (zip [1 :: Int ..] (accordi p))
+  putStrLn ""
+  putStrLn ("prog [" ++ intercalate ", " (map codice (accordi p)) ++ "]")
+  where
+    riga (n, (r, is)) = putStrLn (show n ++ ":  acc " ++ show r ++ " " ++ show is)
+    codice (r, is)    = "acc " ++ show r ++ " " ++ show is
+:}
+
+-- ── Esportare verso Strudel (strudel.cc) ─────────────────────────────────────
+-- strudel p  →  stampa una riga da incollare in Strudel: un accordo per ciclo,
+-- note MIDI con la fondamentale nell'ottava 3 (48 = Do3).
+:{
+strudel :: PC.ProgressionContext -> IO ()
+strudel p = putStrLn ("note(\"<" ++ unwords (map voci (accordi p)) ++ ">\").sound(\"piano\")")
+  where
+    voci (r, is) = "[" ++ intercalate "," (map (\i -> show (48 + r + i)) is) ++ "]"
+:}
+
+putStrLn "mio.ghci caricato: acc, mag/mnr/sett/..., mia, intervalli, strudel"
