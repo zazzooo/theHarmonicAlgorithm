@@ -73,3 +73,8 @@ strudelCon voicing p =
 :}
 
 putStrLn "mio.ghci caricato: acc, mag/mnr/sett/..., mia, intervalli, strudel, strudelCon flow|grid|lite"
+
+base16 = fuse [mia4, mia4, mia4, mia4]
+
+
+:script personal/output.ghci
