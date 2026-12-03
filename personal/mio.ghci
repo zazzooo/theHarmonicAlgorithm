@@ -58,4 +58,18 @@ strudel p = putStrLn ("note(\"<" ++ unwords (map voci (accordi p)) ++ ">\").soun
     voci (r, is) = "[" ++ intercalate "," (map (\i -> show (48 + r + i)) is) ++ "]"
 :}
 
-putStrLn "mio.ghci caricato: acc, mag/mnr/sett/..., mia, intervalli, strudel"
+-- strudelCon voicing p  →  come strudel, ma con la condotta delle parti calcolata
+-- dal programma. voicing è una delle funzioni della libreria:
+--   flow  → percorso più liscio tra gli accordi, rivolti liberi
+--   grid  → basso sulla fondamentale, voci superiori legate
+--   lite  → accordi come scritti, senza condotta delle parti
+-- Le altezze della libreria hanno 0 = Do centrale (MIDI 60).
+:{
+strudelCon :: (Prog.Progression -> [[Int]]) -> PC.ProgressionContext -> IO ()
+strudelCon voicing p =
+  putStrLn ("note(\"<" ++ unwords (map voci (voicing (PC.triadLayer p))) ++ ">\").sound(\"piano\")")
+  where
+    voci ns = "[" ++ intercalate "," (map (show . (60 +)) ns) ++ "]"
+:}
+
+putStrLn "mio.ghci caricato: acc, mag/mnr/sett/..., mia, intervalli, strudel, strudelCon flow|grid|lite"
