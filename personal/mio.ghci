@@ -1,4 +1,4 @@
--- File personale. Si carica dentro il REPL con:   :script personal/mio.ghci
+-- File personale. Si carica da solo con `make`, oppure dentro ghci con:  :script personal/mio.ghci
 
 import Harmonic.Lib
 import qualified Harmonic.Rules.Types.ProgressionContext as PC
