@@ -1,0 +1,26 @@
+{
+  // Codespace senza audio: GHC 9.10.3 + Stack per la libreria, Docker per Neo4j.
+  "name": "theHarmonicAlgorithm (no audio)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  // Prima creazione: installa Haskell e compila la libreria (lento, una volta sola).
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  // A ogni avvio: riaccende Neo4j se il database è già stato caricato.
+  "postStartCommand": "bash .devcontainer/post-start.sh",
+  // Neo4j resta interno al Codespace: non inoltrare le sue porte.
+  "portsAttributes": {
+    "7474": { "onAutoForward": "ignore" },
+    "7687": { "onAutoForward": "ignore" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["justusadam.language-haskell"]
+    }
+  }
+}
