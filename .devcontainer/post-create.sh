@@ -15,6 +15,9 @@ curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | sh
 
 # shellcheck disable=SC1091
 . "$HOME/.ghcup/env"
+# Rende ghc/stack disponibili in ogni nuovo terminale.
+grep -q '.ghcup/env' "$HOME/.bashrc" 2>/dev/null \
+  || echo '[ -f "$HOME/.ghcup/env" ] && . "$HOME/.ghcup/env"' >> "$HOME/.bashrc"
 ghcup set ghc 9.10.3
 ghc --version
 
