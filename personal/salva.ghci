@@ -1,0 +1,51 @@
+-- Comando `salva`: aggiunge una sequenza a personal/output.ghci, già formattata.
+-- Caricato da `make` dopo mio.ghci (usa `accordi`, definito lì).
+--
+--   salva "bach1" "bach, entropy 0.5, genFrom base16 5 16" v
+--
+-- Scrive in fondo a personal/output.ghci:
+--   -- bach1 · 2026-12-03 · bach, entropy 0.5, genFrom base16 5 16
+--   -- strudel: note("<…>").sound("piano")
+--   bach1 = prog [acc 0 [0,4,7,11], …]
+
+import Data.Char (isAlphaNum, isLower)
+import Data.Time (getCurrentTime, utctDay)
+import qualified Control.Exception as E
+
+:{
+salva :: String -> String -> PC.ProgressionContext -> IO ()
+salva nome nota p
+  | not (nomeValido nome) =
+      putStrLn ("Nome non valido: " ++ show nome
+                ++ ". Deve iniziare con una minuscola e contenere solo lettere, numeri o _")
+  | otherwise = do
+      esistente <- E.try (readFile file) :: IO (Either E.IOException String)
+      let testo = either (const "") id esistente
+      length testo `seq` return ()          -- legge tutto prima di riscrivere il file
+      if any (\r -> takeWhile (/= ' ') r == nome) (lines testo)
+        then putStrLn ("\"" ++ nome ++ "\" esiste già in " ++ file ++ ": scegli un altro nome.")
+        else do
+          giorno <- utctDay <$> getCurrentTime
+          let intestazione = if null testo then unlines
+                [ "-- Sequenze generate dal programma (scritte dal comando `salva`)."
+                , "-- Caricato da mio.ghci tramite  :script personal/output.ghci" ] else ""
+              voci ns = "[" ++ intercalate "," (map (show . (60 +)) ns) ++ "]"
+              strud   = "note(\"<" ++ unwords (map voci (flow (PC.triadLayer p)))
+                        ++ ">\").sound(\"piano\")"
+              codice  = "prog [" ++ intercalate ", "
+                          [ "acc " ++ show r ++ " " ++ show is | (r, is) <- accordi p ] ++ "]"
+              blocco  = unlines
+                [ ""
+                , "-- " ++ nome ++ " · " ++ show giorno ++ (if null nota then "" else " · " ++ nota)
+                , "-- strudel: " ++ strud
+                , nome ++ " = " ++ codice ]
+          appendFile file (intestazione ++ blocco)
+          putStr blocco
+          putStrLn ("Salvata in " ++ file ++ ". Per usarla subito:  :script " ++ file)
+  where
+    file = "personal/output.ghci"
+    nomeValido (c : cs) = isLower c && all (\x -> isAlphaNum x || x == '_') cs
+    nomeValido []       = False
+:}
+
+putStrLn "salva.ghci caricato: salva \"nome\" \"commento\" sequenza"
