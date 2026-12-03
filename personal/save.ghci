@@ -1,7 +1,7 @@
--- Comando `salva`: aggiunge una sequenza a personal/output.ghci, già formattata.
+-- Comando `save`: aggiunge una sequenza a personal/output.ghci, già formattata.
 -- Caricato da `make` dopo mio.ghci (usa `accordi`, definito lì).
 --
---   salva "bach1" "bach, entropy 0.5, genFrom base16 5 16" v
+--   save "bach1" "bach, entropy 0.5, genFrom base16 5 16" v
 --
 -- Scrive in fondo a personal/output.ghci:
 --   -- bach1 · 2026-12-03 · bach, entropy 0.5, genFrom base16 5 16
@@ -11,10 +11,12 @@
 import Data.Char (isAlphaNum, isLower)
 import Data.Time (getCurrentTime, utctDay)
 import qualified Control.Exception as E
+-- Nota: questo `save` sostituisce il `save` della libreria (che stampa il formato recall).
+-- Quello originale resta disponibile come  Harmonic.Lib.save "nome" sequenza
 
 :{
-salva :: String -> String -> PC.ProgressionContext -> IO ()
-salva nome nota p
+save :: String -> String -> PC.ProgressionContext -> IO ()
+save nome nota p
   | not (nomeValido nome) =
       putStrLn ("Nome non valido: " ++ show nome
                 ++ ". Deve iniziare con una minuscola e contenere solo lettere, numeri o _")
@@ -27,7 +29,7 @@ salva nome nota p
         else do
           giorno <- utctDay <$> getCurrentTime
           let intestazione = if null testo then unlines
-                [ "-- Sequenze generate dal programma (scritte dal comando `salva`)."
+                [ "-- Sequenze generate dal programma (scritte dal comando `save`)."
                 , "-- Caricato da mio.ghci tramite  :script personal/output.ghci" ] else ""
               voci ns = "[" ++ intercalate "," (map (show . (60 +)) ns) ++ "]"
               strud   = "note(\"<" ++ unwords (map voci (flow (PC.triadLayer p)))
@@ -48,4 +50,4 @@ salva nome nota p
     nomeValido []       = False
 :}
 
-putStrLn "salva.ghci caricato: salva \"nome\" \"commento\" sequenza"
+putStrLn "save.ghci caricato: save \"nome\" \"commento\" sequenza"

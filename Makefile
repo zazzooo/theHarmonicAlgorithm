@@ -11,10 +11,10 @@ export PATH := $(HOME)/.ghcup/bin:$(PATH)
 
 ghci: neo4j
 	@stack build --verbosity=error
-	@stack exec --verbosity=error -- ghci -ghci-script=personal/mio.ghci -ghci-script=personal/salva.ghci
+	@stack exec --verbosity=error -- ghci -ghci-script=personal/mio.ghci -ghci-script=personal/save.ghci
 
 sorgenti: neo4j
-	@echo "Dentro ghci lancia:  :script personal/mio.ghci  e poi  :script personal/salva.ghci"
+	@echo "Dentro ghci lancia:  :script personal/mio.ghci  e poi  :script personal/save.ghci"
 	@stack ghci --verbosity=error theHarmonicAlgorithm:lib
 
 neo4j:
